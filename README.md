@@ -6,12 +6,13 @@ Clipboard Champion is a focused, native macOS clipboard manager built from first
 
 The only job is to make copied content recoverable in the shortest possible path. The app records clipboard changes locally, makes them searchable immediately, previews the original content, and puts it back into the system clipboard or the active app.
 
-The first release deliberately excludes accounts, cloud sync, team boards, AI chat, and a general-purpose launcher. The surface area stays small so the core loop remains fast and trustworthy.
+The first release deliberately excludes accounts, cloud sync, team boards, AI chat, and a general-purpose launcher. The activation surface is a compact retrieval panel. The surface area stays small so the core loop remains fast and trustworthy.
 
 ## Delivered in this repository
 
 - Native SwiftUI/AppKit macOS app, macOS 14+
-- Menu bar resident app with ⌘⇧V global shortcut
+- Menu bar resident app with a configurable global shortcut
+- Alfred-style `⌘1`…`⌘9` item shortcuts, Return to paste, Escape to dismiss
 - Automatic text, links, images and file URL history
 - Full-text search across content, source app, notes and on-device OCR
 - Pinned, favorite, today and type filters

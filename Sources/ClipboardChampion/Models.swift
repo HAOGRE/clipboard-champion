@@ -72,7 +72,7 @@ public struct ClipboardPreferences: Codable {
     public var retentionDays: Int = 0
     public var launchAtLogin: Bool = false
     public var hotKeyCode: UInt32 = 9 // V
-    public var hotKeyModifiers: UInt32 = 0x1000 | 0x0800 // command + shift
+    public var hotKeyModifiers: UInt32 = 0x0100 | 0x0200 // command + shift
     public var excludedBundleIDs: [String] = []
     public var showImages: Bool = true
 }
@@ -85,5 +85,27 @@ public enum FilterScope: String, CaseIterable, Identifiable {
     }
     var symbol: String {
         switch self { case .all: "tray.full"; case .pinned: "pin.fill"; case .favorites: "star.fill"; case .text: "text.alignleft"; case .links: "link"; case .images: "photo.on.rectangle"; case .files: "doc"; case .today: "calendar" }
+    }
+}
+
+public enum ShortcutPreset: String, CaseIterable, Identifiable {
+    case commandShiftV, commandShiftSpace, optionSpace, controlOptionV
+    public var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .commandShiftV: "⌘⇧V"
+        case .commandShiftSpace: "⌘⇧Space"
+        case .optionSpace: "⌥Space"
+        case .controlOptionV: "⌃⌥V"
+        }
+    }
+    var keyCode: UInt32 {
+        switch self { case .commandShiftV, .controlOptionV: 9; case .commandShiftSpace, .optionSpace: 49 }
+    }
+    var modifiers: UInt32 {
+        switch self { case .commandShiftV, .commandShiftSpace: 0x0100 | 0x0200; case .optionSpace: 0x0800; case .controlOptionV: 0x1000 | 0x0800 }
+    }
+    static func matching(keyCode: UInt32, modifiers: UInt32) -> ShortcutPreset {
+        allCases.first { $0.keyCode == keyCode && $0.modifiers == modifiers } ?? .commandShiftV
     }
 }
