@@ -38,8 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.button?.image?.isTemplate = true
 
         let menu = NSMenu()
-        let open = NSMenuItem(title: "Open Clipboard Champion", action: #selector(showWindowFromMenu), keyEquivalent: "v")
-        open.keyEquivalentModifierMask = [.command, .shift]
+        let open = NSMenuItem(title: "Open Clipboard Champion", action: #selector(showWindowFromMenu), keyEquivalent: "")
         open.target = self
         menu.addItem(open)
         menu.addItem(.separator())
