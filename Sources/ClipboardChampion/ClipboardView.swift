@@ -70,6 +70,8 @@ private struct SearchBar: View {
             .menuStyle(.borderlessButton)
         }
         .padding(.horizontal, 18).padding(.vertical, 15)
+        .glassPanel(cornerRadius: 14)
+        .padding(.horizontal, 10).padding(.vertical, 8)
     }
 }
 
@@ -133,6 +135,7 @@ private struct QuickRow: View {
     let item: ClipboardItem
     let selected: Bool
     let shortcutNumber: Int?
+    @State private var isHovered = false
 
     var body: some View {
         HStack(spacing: 10) {
@@ -164,9 +167,13 @@ private struct QuickRow: View {
             }
         }
         .padding(.horizontal, 8).padding(.vertical, 7)
-        .background(selected ? Color.accentColor.opacity(0.18) : .clear,
+        .background(selected ? Color.accentColor.opacity(0.18) : (isHovered ? Color.primary.opacity(0.06) : .clear),
                     in: RoundedRectangle(cornerRadius: 8))
+        .overlay {
+            if isHovered { RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.10), lineWidth: 1) }
+        }
         .contentShape(Rectangle())
+        .onHover { isHovered = $0 }
     }
 }
 
@@ -321,6 +328,17 @@ private struct ClipboardExportDocument: FileDocument {
     }
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         .init(regularFileWithContents: try JSONEncoder().encode(items))
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func glassPanel(cornerRadius: CGFloat) -> some View {
+        if #available(macOS 26.0, *) {
+            self.glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
+        } else {
+            self.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: cornerRadius))
+        }
     }
 }
 

@@ -27,3 +27,11 @@ Features intentionally left out of the first release are cloud sync, multi-devic
 - Paste, https://pasteapp.io/help/paste-on-mac
 - PasteNow, https://pastenow.app/
 - CopyQ, https://hluk.github.io/CopyQ/
+
+## UI library and design-system decisions
+
+- Apple Human Interface Guidelines informed the menu-bar utility window and compact panel behavior.
+- SwiftUI remains the primary UI layer because the product is a native macOS utility. The design uses system typography, SF Symbols, materials, hover states and Liquid Glass when available on newer macOS releases.
+- SwiftUIX was evaluated as a broad component expansion. It was not added because the critical interaction can stay within native SwiftUI, which keeps startup time, binary size and visual consistency tighter.
+- Sindre Sorhus's KeyboardShortcuts was evaluated for its Recorder component and conflict handling. The current release keeps the small Carbon bridge for the global trigger while the settings surface offers safe presets. A future release can adopt the Recorder when arbitrary shortcut recording becomes a core requirement.
+- Raycast's detail pane and Alfred's position shortcuts informed the two-pane preview and ⌘1–⌘9 paste affordances. The launch surface remains intentionally compact.

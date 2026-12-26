@@ -16,7 +16,9 @@ The first release deliberately excludes accounts, cloud sync, team boards, AI ch
 - Automatic text, links, images and file URL history
 - Full-text search across content, source app, notes and on-device OCR
 - Pinned, favorite, today and type filters
+- Alfred-style quick panel with ⌘1–⌘9 position shortcuts, Return to paste, Escape to dismiss
 - Rich preview with image thumbnails, OCR text and color swatches
+- Native materials, hover states and Liquid Glass on supported macOS releases
 - One-click copy and paste simulation, with file reveal
 - Duplicate collapsing and configurable retention up to 10,000 clips
 - Sensitive-content classification with secret suppression enabled by default
