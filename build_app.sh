@@ -15,6 +15,7 @@ for bundle in "$BIN"/*.bundle; do
     cp -R "$bundle" "$APP/Contents/Resources/"
 done
 unsetopt nullglob
+cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -24,6 +25,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleDisplayName</key><string>Clipboard Champion</string>
     <key>CFBundleIdentifier</key><string>com.acpp.clipboardchampion</string>
     <key>CFBundleExecutable</key><string>ClipboardChampion</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>0.4.0</string>
     <key>CFBundleVersion</key><string>6</string>
@@ -38,6 +40,9 @@ if [[ -z "$SIGN_IDENTITY" ]]; then
 fi
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 echo "Signing with: $SIGN_IDENTITY"
-codesign --force --deep --sign "$SIGN_IDENTITY" "$APP" >/dev/null
+# Notarization needs the hardened runtime and a secure timestamp: RELEASE=1 ./build_app.sh
+SIGN_OPTIONS=(--options runtime)
+[[ -n "${RELEASE:-}" ]] && SIGN_OPTIONS+=(--timestamp)
+codesign --force --deep $SIGN_OPTIONS --sign "$SIGN_IDENTITY" "$APP" >/dev/null
 codesign --verify --deep --strict "$APP"
 echo "Built and verified $APP"
