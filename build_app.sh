@@ -8,6 +8,14 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 BIN="$(swift build --show-bin-path -c release)"
 cp "$BIN/ClipboardChampion" "$APP/Contents/MacOS/ClipboardChampion"
+
+# Copy any SwiftPM resource bundles defensively into Contents/Resources/
+setopt nullglob
+for bundle in "$BIN"/*.bundle; do
+    cp -R "$bundle" "$APP/Contents/Resources/"
+done
+unsetopt nullglob
+
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -17,12 +25,19 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleIdentifier</key><string>com.acpp.clipboardchampion</string>
     <key>CFBundleExecutable</key><string>ClipboardChampion</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>0.1.0</string>
-    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleShortVersionString</key><string>0.4.0</string>
+    <key>CFBundleVersion</key><string>6</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
-codesign --force --deep --sign - "$APP" >/dev/null
-echo "Built $APP"
+SIGN_IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' '/Developer ID Application:/{print $2; exit}')"
+if [[ -z "$SIGN_IDENTITY" ]]; then
+    SIGN_IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' '/Apple Development:/{print $2; exit}')"
+fi
+SIGN_IDENTITY="${SIGN_IDENTITY:--}"
+echo "Signing with: $SIGN_IDENTITY"
+codesign --force --deep --sign "$SIGN_IDENTITY" "$APP" >/dev/null
+codesign --verify --deep --strict "$APP"
+echo "Built and verified $APP"
